@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nice Entanol web</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@400;600;700&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            overflow: hidden;
+            background-color: #030014;
+            font-family: 'Rajdhani', sans-serif;
+            color: #ffffff;
+            user-select: none;
+        }
+
+        #canvas-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 1;
+        }
+
+        .ui-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 2;
+            pointer-events: none;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 1.4rem 2.2rem;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        /* Tên chữ gọn ở góc trên bên trái */
+        .logo {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.35rem;
+            font-weight: 900;
+            letter-spacing: 2px;
+            background: linear-gradient(90deg, #00f2fe, #4facfe, #f093fb);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 20px rgba(79, 172, 254, 0.5);
+            pointer-events: auto;
+            cursor: pointer;
+        }
+
+        /* Thanh Tab chính: 6D SPACE & BLOX FRUITS */
+        .nav-tabs {
+            display: flex;
+            gap: 0.7rem;
+            pointer-events: auto;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 0.4rem;
+            border-radius: 30px;
+            border: 1px solid rgba(0, 242, 254, 0.3);
+            backdrop-filter: blur(10px);
+        }
+
+        .tab-btn {
+            padding: 0.5rem 1.3rem;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.8rem;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            color: #b8c6db;
+            background: transparent;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .tab-btn:hover {
+            color: #ffffff;
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(90deg, #00f2fe, #4facfe);
+            color: #030014;
+            box-shadow: 0 0 15px rgba(0, 242, 254, 0.6);
+        }
+
+        .main-content {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-grow: 1;
+        }
+
+        .tab-panel {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            animation: fadeIn 0.35s ease;
+        }
+
+        .tab-panel.active {
+            display: flex;
+        }
+
+        /* --- KHU VỰC KIẾN THỨC HÌNH ẢNH LỊCH SỬ - HÓA - TOÁN TRONG TAB 6D --- */
+        .knowledge-box {
+            pointer-events: auto;
+            width: 440px;
+            max-width: 92vw;
+            background: rgba(10, 8, 35, 0.78);
+            border: 1px solid rgba(0, 242, 254, 0.4);
+            border-radius: 20px;
+            padding: 1.2rem;
+            backdrop-filter: blur(15px);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.8), 0 0 25px rgba(0, 242, 254, 0.2);
+        }
+
+        .subject-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.4rem;
+            margin-bottom: 0.9rem;
+            flex-wrap: wrap;
+        }
+
+        .subject-pills {
+            display: flex;
+            gap: 0.35rem;
+        }
+
+        .pill-btn {
+            padding: 0.3rem 0.75rem;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: #b8c6db;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+
+        .pill-btn.active {
+            background: #00f2fe;
+            color: #030014;
+            border-color: #00f2fe;
+        }
+
+        .auto-pill {
+            padding: 0.3rem 0.8rem;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: #f093fb;
+            background: rgba(240, 147, 251, 0.12);
+            border: 1px solid rgba(240, 147, 251, 0.5);
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+
+        .auto-pill.running {
+            background: linear-gradient(90deg, #f093fb, #f5576c);
+            color: #ffffff;
+            border-color: transparent;
+        }
+
+        .knowledge-visual {
+            width: 100%;
+            height: 175px;
+            border-radius: 14px;
+            overflow: hidden;
+            position: relative;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            margin-bottom: 0.9rem;
+            background: #06031c;
+        }
+
+        .knowledge-visual svg {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        .knowledge-badge {
+            display: inline-block;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            color: #00f2fe;
+            margin-bottom: 0.3rem;
+        }
+
+        .knowledge-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 0.4rem;
+        }
+
+        .knowledge-desc {
+            font-size: 1rem;
+            line-height: 1.4;
+            color: #d0dcf0;
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 99px;
+            margin-top: 0.9rem;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #00f2fe, #f093fb);
+            transition: width 0.1s linear;
+        }
+
+        /* --- TAB BLOX FRUITS: GIỮ NGUYÊN NHƯ CŨ --- */
+        .hub-card {
+            pointer-events: auto;
+            background: rgba(10, 8, 35, 0.78);
+            border: 1px solid rgba(0, 242, 254, 0.45);
+            border-radius: 20px;
+            padding: 1.5rem;
+            width: 350px;
+            max-width: 90vw;
+            text-align: center;
+            backdrop-filter: blur(15px);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.8), 0 0 25px rgba(0, 242, 254, 0.25);
+        }
+
+        .hub-tag {
+            display: inline-block;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: #00f2fe;
+            border: 1px solid rgba(0, 242, 254, 0.5);
+            padding: 0.25rem 0.85rem;
+            border-radius: 15px;
+            margin-bottom: 1rem;
+            letter-spacing: 1.5px;
+        }
+
+        .hub-img-wrapper {
+            width: 100%;
+            height: 190px;
+            border-radius: 12px;
+            overflow: hidden;
+            margin-bottom: 1.1rem;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            background: #05021a;
+        }
+
+        .hub-img-wrapper img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .hub-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.45rem;
+            font-weight: 900;
+            margin-bottom: 1.2rem;
+            color: #ffffff;
+            letter-spacing: 1.5px;
+        }
+
+        .btn-get-now {
+            display: inline-block;
+            width: 100%;
+            padding: 0.9rem 1.5rem;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1rem;
+            font-weight: 800;
+            letter-spacing: 2px;
+            text-decoration: none;
+            color: #030014;
+            background: linear-gradient(90deg, #00f2fe, #4facfe, #f093fb);
+            border-radius: 12px;
+            box-shadow: 0 0 20px rgba(0, 242, 254, 0.55);
+            transition: all 0.25s ease;
+        }
+
+        .btn-get-now:hover {
+            filter: brightness(1.15);
+            box-shadow: 0 0 30px rgba(240, 147, 251, 0.85);
+            transform: translateY(-2px);
+        }
+
+        footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            font-size: 0.85rem;
+            color: rgba(255, 255, 255, 0.65);
+        }
+
+        .telemetry {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.72rem;
+            line-height: 1.5;
+            color: #00f2fe;
+            background: rgba(3, 0, 20, 0.65);
+            padding: 0.65rem 0.95rem;
+            border-left: 3px solid #f093fb;
+            backdrop-filter: blur(5px);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 768px) {
+            .ui-overlay { padding: 1.1rem; }
+            .logo { font-size: 1.1rem; }
+            footer { flex-direction: column; align-items: flex-start; gap: 0.4rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="canvas-container"></div>
+
+    <div class="ui-overlay">
+        <header>
+            <!-- Tên ở góc trái -->
+            <div class="logo" onclick="switchMainTab('6d', document.querySelectorAll('.nav-tabs .tab-btn')[0])">Nice Entanol web</div>
+
+            <!-- 2 Tab chính -->
+            <div class="nav-tabs">
+                <button class="tab-btn active" onclick="switchMainTab('6d', this)">6D SPACE</button>
+                <button class="tab-btn" onclick="switchMainTab('bloxfruits', this)">BLOX FRUITS</button>
+            </div>
+        </header>
+
+        <div class="main-content">
+            <!-- TAB 6D SPACE: CHẠY KIẾN THỨC HÌNH ẢNH LỊCH SỬ, HÓA, TOÁN -->
+            <div id="panel-6d" class="tab-panel active">
+                <div class="knowledge-box">
+                    <div class="subject-bar">
+                        <div class="subject-pills">
+                            <button class="pill-btn active" data-idx="0" onclick="selectKnowledge(0)">LỊCH SỬ</button>
+                            <button class="pill-btn" data-idx="1" onclick="selectKnowledge(1)">HÓA HỌC</button>
+                            <button class="pill-btn" data-idx="2" onclick="selectKnowledge(2)">TOÁN HỌC</button>
+                        </div>
+                        <button class="auto-pill running" id="knowledge-auto-btn" onclick="toggleKnowledgeAuto()">TỰ ĐỘNG: BẬT</button>
+                    </div>
+
+                    <div class="knowledge-visual" id="knowledge-visual"></div>
+                    <div class="knowledge-badge" id="knowledge-badge">LỊCH SỬ • THỜI GIAN & DẤU MỐC</div>
+                    <div class="knowledge-title" id="knowledge-title">Dòng Thời Gian & Các Nền Văn Minh</div>
+                    <div class="knowledge-desc" id="knowledge-desc">Lịch sử giúp xâu chuỗi các biến cố theo trình tự thời gian, từ cổ đại đến hiện đại, để hiểu nguyên nhân và tác động của từng giai đoạn.</div>
+
+                    <div class="progress-track">
+                        <div class="progress-fill" id="progress-fill"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB BLOX FRUITS: GIỮ NGUYÊN NHƯ CŨ -->
+            <div id="panel-bloxfruits" class="tab-panel">
+                <div class="hub-card">
+                    <div class="hub-tag">BLOX FRUITS</div>
+                    <div class="hub-img-wrapper">
+                        <img src="https://raw.githubusercontent.com/NicePrime085/Anpumkin/refs/heads/main/Screenshot_20261202-191328.jpg" alt="Teddy Hub">
+                    </div>
+                    <div class="hub-title">Teddy Hub</div>
+                    <a href="https://link4sub.com/4drrdhhx" target="_blank" rel="noopener noreferrer" class="btn-get-now">
+                        LẤY NGAY
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <div class="telemetry" id="telemetry-data">
+                6D KNOWLEDGE FEED • AUTO: ON<br>
+                SPACE ENGINE: ACTIVE
+            </div>
+            <div>Di chuyển chuột hoặc vuốt để bẻ cong không gian 6D</div>
+        </footer>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script>
+        // --- CHUYỂN TAB CHÍNH ---
+        function switchMainTab(tabName, btnEl) {
+            document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.nav-tabs .tab-btn').forEach(b => b.classList.remove('active'));
+
+            document.getElementById('panel-' + tabName).classList.add('active');
+            btnEl.classList.add('active');
+        }
+
+        // --- DỮ LIỆU KIẾN THỨC HÌNH ẢNH LỊCH SỬ - HÓA - TOÁN CHẠY TRONG TAB 6D ---
+        const knowledgeItems = [
+            {
+                badge: 'LỊCH SỬ • TRỤC THỜI GIAN',
+                title: 'Dòng Chảy Lịch Sử & Các Nền Văn Minh',
+                desc: 'Các mốc thời gian liên kết sự kiện cổ đại, trung đại và hiện đại thành một bức tranh phát triển liên tục của nhân loại.',
+                svg: `
+                    <svg viewBox="0 0 420 175" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="gHis" x1="0" y1="0" x2="1" y2="1">
+                                <stop offset="0%" stop-color="#1b1448"/>
+                                <stop offset="100%" stop-color="#09061e"/>
+                            </linearGradient>
+                        </defs>
+                        <rect width="420" height="175" fill="url(#gHis)"/>
+                        <line x1="45" y1="95" x2="375" y2="95" stroke="#00f2fe" stroke-width="3" stroke-dasharray="6 4"/>
+                        <circle cx="95" cy="95" r="10" fill="#00f2fe"/>
+                        <text x="95" y="68" fill="#ffffff" font-size="13" font-family="Orbitron, sans-serif" text-anchor="middle">CỔ ĐẠI</text>
+                        <text x="95" y="125" fill="#9be7ff" font-size="11" font-family="Rajdhani, sans-serif" text-anchor="middle">Văn minh sông</text>
+
+                        <circle cx="210" cy="95" r="10" fill="#f093fb"/>
+                        <text x="210" y="68" fill="#ffffff" font-size="13" font-family="Orbitron, sans-serif" text-anchor="middle">TRUNG ĐẠI</text>
+                        <text x="210" y="125" fill="#fbc2eb" font-size="11" font-family="Rajdhani, sans-serif" text-anchor="middle">Giao thương & Đô thị</text>
+
+                        <circle cx="325" cy="95" r="10" fill="#4facfe"/>
+                        <text x="325" y="68" fill="#ffffff" font-size="13" font-family="Orbitron, sans-serif" text-anchor="middle">HIỆN ĐẠI</text>
+                        <text x="325" y="125" fill="#a6c1ee" font-size="11" font-family="Rajdhani, sans-serif" text-anchor="middle">Khoa học & Toàn cầu</text>
+                    </svg>
+                `
+            },
+            {
+                badge: 'HÓA HỌC • CẤU TẠO NGUYÊN TỬ & LIÊN KẾT',
+                title: 'Nguyên Tử, Electron & Phản Ứng Hóa Học',
+                desc: 'Nguyên tử gồm hạt nhân (proton, neutron) và lớp vỏ electron chuyển động; sự trao đổi hoặc góp chung electron tạo nên liên kết hóa học.',
+                svg: `
+                    <svg viewBox="0 0 420 175" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="gChem" x1="0" y1="0" x2="1" y2="1">
+                                <stop offset="0%" stop-color="#0b253a"/>
+                                <stop offset="100%" stop-color="#060417"/>
+                            </linearGradient>
+                        </defs>
+                        <rect width="420" height="175" fill="url(#gChem)"/>
+                        <g transform="translate(120, 88)">
+                            <ellipse rx="56" ry="20" fill="none" stroke="#00f2fe" stroke-width="2" transform="rotate(-25)"/>
+                            <ellipse rx="56" ry="20" fill="none" stroke="#f093fb" stroke-width="2" transform="rotate(35)"/>
+                            <circle r="13" fill="#ff5e7e"/>
+                            <circle cx="48" cy="-22" r="5" fill="#00f2fe"/>
+                            <circle cx="-46" cy="24" r="5" fill="#f093fb"/>
+                        </g>
+                        <text x="285" y="66" fill="#00f2fe" font-size="18" font-weight="bold" font-family="Orbitron, sans-serif" text-anchor="middle">H2O • CO2</text>
+                        <text x="285" y="94" fill="#e2ecff" font-size="13" font-family="Rajdhani, sans-serif" text-anchor="middle">Liên kết cộng hóa trị</text>
+                        <text x="285" y="116" fill="#94b8ff" font-size="12" font-family="Rajdhani, sans-serif" text-anchor="middle">&amp; Bảo toàn khối lượng</text>
+                    </svg>
+                `
+            },
+            {
+                badge: 'TOÁN HỌC • HÀM SỐ & HÌNH HỌC',
+                title: 'Đồ Thị Hàm Số, Tỉ Lệ & Không Gian',
+                desc: 'Toán học mô tả quy luật biến thiên qua đồ thị, tỉ lệ và hình học không gian — nền tảng để tính toán và giải quyết bài toán thực tế.',
+                svg: `
+                    <svg viewBox="0 0 420 175" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="gMath" x1="0" y1="0" x2="1" y2="1">
+                                <stop offset="0%" stop-color="#2a1144"/>
+                                <stop offset="100%" stop-color="#060417"/>
+                            </linearGradient>
+                        </defs>
+                        <rect width="420" height="175" fill="url(#gMath)"/>
+                        <line x1="40" y1="135" x2="210" y2="135" stroke="#8892b0" stroke-width="2"/>
+                        <line x1="65" y1="28" x2="65" y2="152" stroke="#8892b0" stroke-width="2"/>
+                        <path d="M 65 135 Q 125 35 195 45" fill="none" stroke="#00f2fe" stroke-width="3.5"/>
+                        <circle cx="130" cy="72" r="5" fill="#f093fb"/>
+                        <text x="295" y="68" fill="#f093fb" font-size="18" font-weight="bold" font-family="Orbitron, sans-serif" text-anchor="middle">y = f(x)</text>
+                        <text x="295" y="96" fill="#e2ecff" font-size="13" font-family="Rajdhani, sans-serif" text-anchor="middle">Biến thiên &amp; Tọa độ</text>
+                        <text x="295" y="118" fill="#fbc2eb" font-size="12" font-family="Rajdhani, sans-serif" text-anchor="middle">Logic &amp; Tư duy cấu trúc</text>
+                    </svg>
+                `
+            }
+        ];
+
+        let currentKnowledgeIdx = 0;
+        let knowledgeAuto = true;
+        let progress = 0;
+        const stepDurationMs = 3500;
+        const tickMs = 50;
+
+        function renderKnowledge(idx) {
+            currentKnowledgeIdx = idx;
+            const item = knowledgeItems[idx];
+
+            document.getElementById('knowledge-visual').innerHTML = item.svg;
+            document.getElementById('knowledge-badge').textContent = item.badge;
+            document.getElementById('knowledge-title').textContent = item.title;
+            document.getElementById('knowledge-desc').textContent = item.desc;
+
+            document.querySelectorAll('.pill-btn').forEach((btn, i) => {
+                btn.classList.toggle('active', i === idx);
+            });
+
+            progress = 0;
+            document.getElementById('progress-fill').style.width = '0%';
+            updateTelemetry();
+        }
+
+        function selectKnowledge(idx) {
+            renderKnowledge(idx);
+        }
+
+        function toggleKnowledgeAuto() {
+            knowledgeAuto = !knowledgeAuto;
+            const btn = document.getElementById('knowledge-auto-btn');
+            btn.textContent = knowledgeAuto ? 'TỰ ĐỘNG: BẬT' : 'TỰ ĐỘNG: TẮT';
+            btn.classList.toggle('running', knowledgeAuto);
+            updateTelemetry();
+        }
+
+        function updateTelemetry() {
+            const labels = ['LỊCH SỬ', 'HÓA HỌC', 'TOÁN HỌC'];
+            document.getElementById('telemetry-data').innerHTML = `
+                FEED: ${labels[currentKnowledgeIdx]} • AUTO: ${knowledgeAuto ? 'ON' : 'OFF'}<br>
+                SPACE ENGINE: ACTIVE
+            `;
+        }
+
+        setInterval(() => {
+            if (!knowledgeAuto) return;
+            progress += (tickMs / stepDurationMs) * 100;
+            if (progress >= 100) {
+                const nextIdx = (currentKnowledgeIdx + 1) % knowledgeItems.length;
+                renderKnowledge(nextIdx);
+            } else {
+                document.getElementById('progress-fill').style.width = progress.toFixed(1) + '%';
+            }
+        }, tickMs);
+
+        renderKnowledge(0);
+
+        // --- KHÔNG GIAN 6D THREE.JS ---
+        const container = document.getElementById('canvas-container');
+        const scene = new THREE.Scene();
+        scene.fog = new THREE.FogExp2(0x030014, 0.0015);
+
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 2000);
+        camera.position.z = 120;
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        container.appendChild(renderer.domElement);
+
+        const coreGroup = new THREE.Group();
+        scene.add(coreGroup);
+
+        const torusKnot = new THREE.Mesh(
+            new THREE.TorusKnotGeometry(28, 7, 150, 20),
+            new THREE.MeshBasicMaterial({ color: 0x00f2fe, wireframe: true, transparent: true, opacity: 0.28 })
+        );
+        coreGroup.add(torusKnot);
+
+        const innerCore = new THREE.Mesh(
+            new THREE.IcosahedronGeometry(16, 1),
+            new THREE.MeshBasicMaterial({ color: 0xf093fb, wireframe: true, transparent: true, opacity: 0.7 })
+        );
+        coreGroup.add(innerCore);
+
+        const particleCount = 4000;
+        const particlesGeometry = new THREE.BufferGeometry();
+        const positions = new Float32Array(particleCount * 3);
+        const colors = new Float32Array(particleCount * 3);
+        const initialPositions = new Float32Array(particleCount * 3);
+
+        const c1 = new THREE.Color(0x00f2fe);
+        const c2 = new THREE.Color(0xf093fb);
+        const c3 = new THREE.Color(0x4facfe);
+
+        for (let i = 0; i < particleCount; i++) {
+            const i3 = i * 3;
+            const radius = 30 + Math.random() * 250;
+            const theta = Math.random() * Math.PI * 2;
+            const phi = Math.acos((Math.random() * 2) - 1);
+
+            const x = radius * Math.sin(phi) * Math.cos(theta);
+            const y = radius * Math.sin(phi) * Math.sin(theta);
+            const z = radius * Math.cos(phi);
+
+            positions[i3] = initialPositions[i3] = x;
+            positions[i3 + 1] = initialPositions[i3 + 1] = y;
+            positions[i3 + 2] = initialPositions[i3 + 2] = z;
+
+            const mixed = c1.clone();
+            if (Math.random() > 0.6) mixed.lerp(c2, Math.random());
+            else mixed.lerp(c3, Math.random());
+
+            colors[i3] = mixed.r;
+            colors[i3 + 1] = mixed.g;
+            colors[i3 + 2] = mixed.b;
+        }
+
+        particlesGeometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+        particlesGeometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+        const particleSystem = new THREE.Points(
+            particlesGeometry,
+            new THREE.PointsMaterial({ size: 1.5, vertexColors: true, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending })
+        );
+        scene.add(particleSystem);
+
+        let mouseX = 0, mouseY = 0;
+        document.addEventListener('mousemove', (e) => {
+            mouseX = (e.clientX - window.innerWidth / 2) * 0.15;
+            mouseY = (e.clientY - window.innerHeight / 2) * 0.15;
+        });
+
+        document.addEventListener('touchmove', (e) => {
+            if (e.touches.length > 0) {
+                mouseX = (e.touches[0].clientX - window.innerWidth / 2) * 0.25;
+                mouseY = (e.touches[0].clientY - window.innerHeight / 2) * 0.25;
+            }
+        });
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        const clock = new THREE.Clock();
+        function animate() {
+            requestAnimationFrame(animate);
+            const t = clock.getElapsedTime();
+
+            camera.position.x += (mouseX * 0.5 - camera.position.x) * 0.05;
+            camera.position.y += (-mouseY * 0.5 - camera.position.y) * 0.05;
+            camera.lookAt(scene.position);
+
+            torusKnot.rotation.x = t * 0.3;
+            torusKnot.rotation.y = t * 0.4;
+            innerCore.rotation.x = -t * 0.6;
+            innerCore.rotation.z = t * 0.5;
+
+            particleSystem.rotation.y = t * 0.15;
+            particleSystem.rotation.z = t * 0.05;
+
+            const posAttr = particlesGeometry.attributes.position;
+            for (let i = 0; i < particleCount; i++) {
+                const i3 = i * 3;
+                posAttr.array[i3 + 1] = initialPositions[i3 + 1] + Math.sin(t * 2 + initialPositions[i3] * 0.05) * 4;
+            }
+            posAttr.needsUpdate = true;
+
+            renderer.render(scene, camera);
+        }
+        animate();
+    </script>
+</body>
+</html>
